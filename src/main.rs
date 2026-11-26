@@ -4,15 +4,20 @@ mod ui;
 
 use collector::Collector;
 use crossterm::{
-    event::EnableMouseCapture,
+    event::{DisableMouseCapture, EnableMouseCapture},
     execute,
-    terminal::{self, EnterAlternateScreen},
+    terminal::{self, EnterAlternateScreen, LeaveAlternateScreen},
 };
 use events::Action;
 use ratatui::{Terminal, backend::CrosstermBackend};
-use std::{io::Stdout, time::Duration};
+use std::{
+    io::{Stdout, stdout},
+    panic,
+    time::Duration,
+};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    create_panic_hook();
     terminal::enable_raw_mode()?;
     let mut stdout: Stdout = std::io::stdout();
     execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;
@@ -34,4 +39,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     Ok(())
+}
+
+fn create_panic_hook() {
+    let panic_hook = panic::take_hook();
+    panic::set_hook(Box::new(move |panic_info| {
+        let _ = terminal::disable_raw_mode();
+        let _ = execute!(stdout(), LeaveAlternateScreen, DisableMouseCapture);
+        panic_hook(panic_info);
+    }));
 }
