@@ -2,7 +2,7 @@ use ratatui::{
     Frame,
     layout::{Constraint, Direction, Layout, Rect},
     style::{Color, Style},
-    widgets::{Block, BorderType, Borders, Gauge},
+    widgets::{Block, BorderType, Borders, Gauge, Row, Table},
 };
 
 use crate::collector::SystemInfo;
@@ -57,7 +57,30 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
             data.used_memory, data.total_memory
         ));
 
+    let header = Row::new(["PID", "Name", "CPU %", "Memory"]).style(Style::default().fg(color));
+    let rows = data.processes.iter().map(|p| {
+        Row::new(vec![
+            p.pid.to_string(),
+            p.name.clone(),
+            format!("{:.1}%", p.cpu_usage),
+            format!("{} MB", p.memory),
+        ])
+    });
+    let widths = [
+        Constraint::Length(8),
+        Constraint::Min(20),
+        Constraint::Length(10),
+        Constraint::Length(12),
+    ];
+    let table = Table::new(rows, widths).header(header).block(
+        Block::default()
+            .title("Processes")
+            .borders(Borders::ALL)
+            .border_type(BorderType::Rounded),
+    );
+
     f.render_widget(block, size);
     f.render_widget(cpu_gauge, top_chunks[0]);
     f.render_widget(memory_gauge, top_chunks[1]);
+    f.render_widget(table, vertical_chunks[1]);
 }
