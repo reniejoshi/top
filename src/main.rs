@@ -1,15 +1,18 @@
+mod events;
+
 use crossterm::{
     event::EnableMouseCapture,
     execute,
     terminal::{self, EnterAlternateScreen},
 };
+use events::Action;
 use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     style::{Color, Style},
     widgets::{Block, BorderType, Borders},
 };
-use std::io::Stdout;
+use std::{io::Stdout, time::Duration};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     terminal::enable_raw_mode()?;
@@ -19,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let backend: CrosstermBackend<Stdout> = CrosstermBackend::new(stdout);
     let mut terminal: Terminal<CrosstermBackend<Stdout>> = Terminal::new(backend)?;
 
-    let should_quit: bool = false;
+    let mut should_quit: bool = false;
     while !should_quit {
         terminal.draw(|f| {
             let size = f.area();
@@ -32,6 +35,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
             f.render_widget(block, size);
         })?;
+
+        if let Action::Quit = events::handle_events(Duration::from_millis(250))? {
+            should_quit = true;
+        }
     }
 
     Ok(())
