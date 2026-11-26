@@ -11,11 +11,7 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
     let color: Color = Color::Rgb(180, 190, 254);
     let size: Rect = f.area();
 
-    let block = Block::default()
-        .title("top")
-        .borders(Borders::ALL)
-        .border_type(BorderType::Rounded)
-        .border_style(Style::default().fg(color));
+    let block = styled_block("top", color);
 
     let inner = block.inner(size);
     let top = Constraint::Length(3);
@@ -29,13 +25,7 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
         .constraints([Constraint::Percentage(50), Constraint::Percentage(50)])
         .split(vertical_chunks[0]);
     let cpu_gauge: Gauge<'_> = Gauge::default()
-        .block(
-            Block::default()
-                .title("CPU")
-                .borders(Borders::ALL)
-                .border_type(BorderType::Rounded)
-                .border_style(Style::default().fg(color)),
-        )
+        .block(styled_block("CPU", color))
         .gauge_style(Style::default().fg(color))
         .percent(data.cpu_usage.clamp(0.0, 100.0) as u16)
         .label(format!("{:.1}", data.cpu_usage));
@@ -45,13 +35,7 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
         0.0
     };
     let memory_gauge: Gauge<'_> = Gauge::default()
-        .block(
-            Block::default()
-                .title("Memory")
-                .borders(Borders::ALL)
-                .border_type(BorderType::Rounded)
-                .border_style(Style::default().fg(color)),
-        )
+        .block(styled_block("Memory", color))
         .gauge_style(Style::default().fg(color))
         .percent(memory_percent as u16)
         .label(format!(
@@ -74,16 +58,20 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
         Constraint::Length(10),
         Constraint::Length(12),
     ];
-    let table = Table::new(rows, widths).header(header).block(
-        Block::default()
-            .title("Processes")
-            .borders(Borders::ALL)
-            .border_type(BorderType::Rounded)
-            .border_style(Style::default().fg(color)),
-    );
+    let table = Table::new(rows, widths)
+        .header(header)
+        .block(styled_block("Processes", color));
 
     f.render_widget(block, size);
     f.render_widget(cpu_gauge, top_chunks[0]);
     f.render_widget(memory_gauge, top_chunks[1]);
     f.render_widget(table, vertical_chunks[1]);
+}
+
+fn styled_block<'a>(title: &'a str, color: Color) -> Block<'a> {
+    Block::default()
+        .title(title)
+        .borders(Borders::ALL)
+        .border_type(BorderType::Rounded)
+        .border_style(Style::default().fg(color))
 }
