@@ -7,7 +7,7 @@ use ratatui::{
     Terminal,
     backend::CrosstermBackend,
     style::{Color, Style},
-    widgets::{Block, Borders},
+    widgets::{Block, BorderType, Borders},
 };
 use std::io::Stdout;
 
@@ -27,6 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let block = Block::default()
                 .title("top")
                 .borders(Borders::ALL)
+                .border_type(BorderType::Rounded)
                 .border_style(Style::default().fg(Color::Rgb(180, 190, 254)));
 
             f.render_widget(block, size);
