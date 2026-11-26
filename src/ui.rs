@@ -33,9 +33,10 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
             Block::default()
                 .title("CPU")
                 .borders(Borders::ALL)
-                .border_type(BorderType::Rounded),
+                .border_type(BorderType::Rounded)
+                .border_style(Style::default().fg(color)),
         )
-        .gauge_style((Style::default()).fg(color))
+        .gauge_style(Style::default().fg(color))
         .percent(data.cpu_usage.clamp(0.0, 100.0) as u16)
         .label(format!("{:.1}", data.cpu_usage));
     let memory_percent = if data.total_memory > 0.0 {
@@ -48,9 +49,10 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
             Block::default()
                 .title("Memory")
                 .borders(Borders::ALL)
-                .border_type(BorderType::Rounded),
+                .border_type(BorderType::Rounded)
+                .border_style(Style::default().fg(color)),
         )
-        .gauge_style((Style::default()).fg(color))
+        .gauge_style(Style::default().fg(color))
         .percent(memory_percent as u16)
         .label(format!(
             "{:.1} / {:.1} GB",
@@ -76,7 +78,8 @@ pub fn draw(f: &mut Frame, data: &SystemInfo) {
         Block::default()
             .title("Processes")
             .borders(Borders::ALL)
-            .border_type(BorderType::Rounded),
+            .border_type(BorderType::Rounded)
+            .border_style(Style::default().fg(color)),
     );
 
     f.render_widget(block, size);
