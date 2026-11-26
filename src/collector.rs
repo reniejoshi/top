@@ -20,10 +20,39 @@ pub struct Collector {
 
 impl Collector {
     pub fn new() -> Self {
-        todo!()
+        let mut sys = System::new_all().expect("System info initialization failed :(");
+        sys.refresh_all();
+        Self { sys }
     }
 
     pub fn collect(&mut self) -> SystemInfo {
-        todo!()
+        self.sys.refresh_cpu_usage();
+        self.sys.refresh_memory();
+        self.sys
+            .refresh_processes(sysinfo::ProcessesToUpdate::All, true);
+
+        let cpu_usage = self.sys.global_cpu_usage();
+        let used_memory = self.sys.used_memory() as f32 / 1_073_741_824.0;
+        let total_memory = self.sys.total_memory() as f32 / 1_073_741_824.0;
+
+        let mut processes: Vec<ProcessInfo> = self
+            .sys
+            .processes()
+            .iter()
+            .map(|(pid, process)| ProcessInfo {
+                pid: pid.as_u32(),
+                name: process.name().to_string_lossy().into_owned(),
+                cpu_usage: process.cpu_usage(),
+                memory: process.memory() / 1_048_576,
+            })
+            .collect();
+
+        processes.sort_by(|a, b| b.cpu_usage.total_cmp(&a.cpu_usage));
+        SystemInfo {
+            cpu_usage,
+            used_memory,
+            total_memory,
+            processes,
+        }
     }
 }
