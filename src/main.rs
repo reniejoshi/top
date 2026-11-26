@@ -38,6 +38,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
 
+    terminal::disable_raw_mode()?;
+    execute!(
+        terminal.backend_mut(),
+        LeaveAlternateScreen,
+        DisableMouseCapture
+    )?;
+    terminal.show_cursor()?;
+
     Ok(())
 }
 
