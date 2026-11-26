@@ -1,0 +1,37 @@
+use crossterm::{
+    event::EnableMouseCapture,
+    execute,
+    terminal::{self, EnterAlternateScreen},
+};
+use ratatui::{
+    Terminal,
+    backend::CrosstermBackend,
+    style::{Color, Style},
+    widgets::{Block, Borders},
+};
+use std::io::Stdout;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    terminal::enable_raw_mode()?;
+    let mut stdout: Stdout = std::io::stdout();
+    execute!(stdout, EnterAlternateScreen, EnableMouseCapture)?;
+
+    let backend: CrosstermBackend<Stdout> = CrosstermBackend::new(stdout);
+    let mut terminal: Terminal<CrosstermBackend<Stdout>> = Terminal::new(backend)?;
+
+    let should_quit: bool = false;
+    while !should_quit {
+        terminal.draw(|f| {
+            let size = f.area();
+
+            let block = Block::default()
+                .title("top")
+                .borders(Borders::ALL)
+                .border_style(Style::default().fg(Color::Rgb(180, 190, 254)));
+
+            f.render_widget(block, size);
+        })?;
+    }
+
+    Ok(())
+}
